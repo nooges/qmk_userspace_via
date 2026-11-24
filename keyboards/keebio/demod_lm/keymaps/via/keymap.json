@@ -1,4 +1,5 @@
 {
+    "modules": ["keebio/via_eeprom_reset"],
     "config": { "features": {"via": true} },
     "keyboard": "keebio/demod_lm/rev1",
     "keymap": "via",
