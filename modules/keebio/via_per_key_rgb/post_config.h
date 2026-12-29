@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
+// The module's config.h comes before the keymap's, so it can't see an opt-out set there.
+// Take back the EEPROM datablock, split RPC and firmware version it defined.
+#ifdef VIA_PER_KEY_RGB_DISABLE
+#    undef EECONFIG_MODULE_VIA_PER_KEY_RGB_DATA_SIZE
+#    undef EECONFIG_MODULE_VIA_PER_KEY_RGB_DATA_VERSION
+#    undef SPLIT_TRANSACTION_IDS_MODULE_VIA_PER_KEY_RGB
+#    undef VIA_FIRMWARE_VERSION
+#endif
+
 // Included after the keyboard and keymap config.h, so RGB_MATRIX_TIMEOUT is final here
 #if defined(RGB_MATRIX_ENABLE) && !defined(VIA_PER_KEY_RGB_DISABLE) && !defined(__ASSEMBLER__)
 #    include <stdint.h>

@@ -73,7 +73,7 @@ VIA reads every LED's color on connect when keys carry LED tags. keebio/via-app 
 `(VIA_PER_KEY_LAYERS + 4) × (3 bytes per LED + 1 bit per LED) + 4 bytes`: about 1.7 KB for 4 layers on a 68-LED board, 280 bytes on BDN9.
 
 - **RP2040**: 4 KB of emulated EEPROM by default; fits.
-- **STM32**: 1 KB by default. Raise it in the keymap's `config.h`, e.g. `#define WEAR_LEVELING_BACKING_SIZE 6144` (3 KB of EEPROM) as Iris LM does. Wear leveling keeps a RAM copy of the whole EEPROM, so check the build still links; the G431 tops out around 3 KB. Otherwise use fewer layers (`VIA_PER_KEY_LAYERS`).
+- **STM32**: 1 KB by default. Raise it in the keymap's `config.h`, e.g. `#define WEAR_LEVELING_BACKING_SIZE 6144` (3 KB of EEPROM) as Iris LM does. Wear leveling keeps a RAM copy of the whole EEPROM, so check the build still links; the G431 tops out around 3 KB. If it doesn't, move the lighting buffers to another RAM bank with `VIA_PER_KEY_RAM_SECTION`, as Quefrency Rev. 6 does, or use fewer layers (`VIA_PER_KEY_LAYERS`).
 - **AVR**: 1 KB total; likely too small for lighting layers.
 
 Adding the module, or changing the storage layout, moves VIA's dynamic keymap in EEPROM, so VIA settings reset on that update. Bump `EECONFIG_MODULE_VIA_PER_KEY_RGB_DATA_VERSION` in `config.h` whenever the stored layout changes.
@@ -86,6 +86,7 @@ Adding the module, or changing the storage layout, moves VIA's dynamic keymap in
 | `VIA_PER_KEY_LAYERS` | 4 | Lighting layers (keymap layers 0 to N-1) |
 | `VIA_PER_KEY_SAVE_DELAY_MS` | 1500 | Delay before saving after the last change |
 | `VIA_PER_KEY_DEFAULTS` | undefined | Name of a keymap array `const uint8_t name[VIA_PER_KEY_LAYERS + 4][RGB_MATRIX_LED_COUNT][4]` of `{hue, sat, val, transparent}` per LED, for each lighting layer then each indicator overlay (the `perKey.overlays` of a via-app `.lighting.json` export); used in place of the stock defaults |
+| `VIA_PER_KEY_RAM_SECTION` | undefined | Linker section for the lighting buffers, for boards short on RAM, e.g. `".ram3_clear"` for the STM32G431's separate 6 KB SRAM2 bank |
 | `VIA_PER_KEY_RGB_DISABLE` | undefined | Builds the module to nothing (apart from Caps Word) on an RGB matrix revision that shares the VIA keymap but shouldn't get per-key lighting; guard it with `KEYBOARD_<board>_<rev>` |
 
 ## Protocol

@@ -98,10 +98,17 @@ static const uint8_t pkr_sleep_presets[] = {0, 5, 10, 15, 30, 60, 120};
 enum { PKR_IND_CAPS_LOCK, PKR_IND_NUM_LOCK, PKR_IND_SCROLL_LOCK, PKR_IND_CAPS_WORD, PKR_INDICATORS };
 #define PKR_OVERLAYS (PKR_LAYERS + PKR_INDICATORS)
 
+// Boards short on RAM can move the lighting buffers to another linker section
+#ifdef VIA_PER_KEY_RAM_SECTION
+#    define PKR_BUFFER __attribute__((section(VIA_PER_KEY_RAM_SECTION)))
+#else
+#    define PKR_BUFFER
+#endif
+
 // Read by the effect in rgb_matrix_module.inc
-uint8_t        pkr_hs[PKR_OVERLAYS][RGB_MATRIX_LED_COUNT][2];
-uint8_t        pkr_v[PKR_OVERLAYS][RGB_MATRIX_LED_COUNT];
-static uint8_t pkr_transparent[PKR_OVERLAYS][PKR_MASK_BYTES]; // bit set = show the layer below
+PKR_BUFFER uint8_t        pkr_hs[PKR_OVERLAYS][RGB_MATRIX_LED_COUNT][2];
+PKR_BUFFER uint8_t        pkr_v[PKR_OVERLAYS][RGB_MATRIX_LED_COUNT];
+PKR_BUFFER static uint8_t pkr_transparent[PKR_OVERLAYS][PKR_MASK_BYTES]; // bit set = show the layer below
 
 // Read by QMK's timeout check through RGB_MATRIX_TIMEOUT (see post_config.h)
 uint32_t pkr_timeout_ms = 0;
